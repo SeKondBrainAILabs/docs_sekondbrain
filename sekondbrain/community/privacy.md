@@ -55,5 +55,5 @@ or secrets.
 For privacy questions, open a GitHub Discussion:
 https://github.com/SeKondBrainAILabs/kemory-community/discussions
 
-For security issues, email security@kemory.s9n.ai instead of opening a
+For security issues, email security@sekondbrain.ai instead of opening a
 public issue.

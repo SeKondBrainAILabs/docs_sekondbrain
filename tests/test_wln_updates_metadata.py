@@ -65,6 +65,13 @@ class PublicationMetadataTests(unittest.TestCase):
         self.assertIn('<time datetime="2026-12-10T21:15:46Z">2026-12-10 21:15 UTC</time>',
                       self.page.read_text(encoding="utf-8"))
 
+    def test_git_utc_z_format_is_accepted(self):
+        self.raw = "2026-12-10T14:31:46Z"
+        result = metadata.generate(self.root)
+        self.assertEqual(result, datetime(2026, 12, 10, 14, 31, 46, tzinfo=timezone.utc))
+        self.assertIn('<time datetime="2026-12-10T14:31:46Z">2026-12-10 14:31 UTC</time>',
+                      self.page.read_text(encoding="utf-8"))
+
     def test_rebuilds_and_unrelated_head_changes_are_byte_stable(self):
         metadata.generate(self.root)
         before = self.page.read_bytes()
@@ -91,7 +98,7 @@ class PublicationMetadataTests(unittest.TestCase):
     def test_empty_or_invalid_commit_metadata_fails_without_rewriting(self):
         before = self.page.read_bytes()
         for raw in ("", "private-invalid-value", "2026-12-10", "2026-12-10T14:31:46",
-                    "2026-12-10T14:31:46Z", "2026-02-30T14:31:46+00:00",
+                    "2026-02-30T14:31:46+00:00",
                     "2026-12-10T14:31:46+24:00", "9999-12-31T23:59:59-01:00"):
             with self.subTest(raw=raw):
                 self.raw = raw

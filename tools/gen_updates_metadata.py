@@ -36,10 +36,10 @@ def publication_time(root):
         raw = git(root, "log", "-1", "--format=%cI", "HEAD", "--", FEED_PATH)
     except (OSError, subprocess.CalledProcessError) as exc:
         raise ValueError("cannot read committed feed metadata; require a clean feed and Git history") from exc
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}", raw):
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:Z|[+-]\d{2}:\d{2})", raw):
         raise ValueError("feed commit timestamp is missing or invalid")
     try:
-        return datetime.fromisoformat(raw).astimezone(timezone.utc)
+        return datetime.fromisoformat(raw.replace("Z", "+00:00")).astimezone(timezone.utc)
     except (ValueError, OverflowError) as exc:
         raise ValueError("feed commit timestamp is invalid") from exc
 

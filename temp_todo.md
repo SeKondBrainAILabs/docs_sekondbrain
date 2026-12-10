@@ -1,0 +1,20 @@
+# WLN docs publishing build
+
+## Session ecosystem declaration
+- PRIMARY_REPO: docs_sekondbrain
+- Build mode: MID-FLIGHT; add missing WLN-05 and WLN-06 implementation to existing static docs repo.
+- Branch: DEV_MANUS_1012_WLNDocsPublishing
+- Stack: Python 3.12 standard library CLI; GitHub Actions; existing GitHub Pages site; existing Notion editorial database.
+- Submodules: none declared by this repository. No AI inference or feature-to-feature service calls; do not introduce unrelated services or submodules.
+- Source stories: WLN-05/S9N-11698; WLN-06/S9N-11699. Reuse existing tickets, properties and customer update database.
+- Tests: positive valid bundle, negative sensitive/invalid payload, boundary duplicates/retries, authorization approval revocation and merge gates.
+- Ownership: feed agent owns tools/wln_feed.py + tests/test_wln_feed.py; publisher agent owns tools/wln_publish.py + tests/test_wln_publish.py; parent owns workflow, runbook, CI, tracker and integration checks.
+- Deployment: branch/review PR only. No human approval/status changes, merges, tags, sends or live schedules in this build.
+
+## Acceptance gates
+- [x] Strict public feed, preservation of history, safe direct links.
+- [x] Approved Notion record -> deterministic review branch/PR, current state rechecked.
+- [x] Exact human-merged PR + exact deployed feed -> private reconciliation evidence, never premature tags.
+- [x] Empty/stale newsletter destination fails validation.
+- [x] Unit tests and existing repository preflight pass.
+- [ ] Review PR and source tracker evidence delivered; operational setup gaps listed.

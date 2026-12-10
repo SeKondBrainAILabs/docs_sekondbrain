@@ -1,0 +1,89 @@
+name: WLN docs review and verification
+
+# No polling schedule or automatic publication. A human can dispatch either step.
+# A separately configured Notion bridge may send wln-update-ready with page_id.
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Prepare a review PR, or verify an already human-merged PR
+        type: choice
+        options: [prepare, verify]
+        default: prepare
+        required: true
+      page_id:
+        description: Customer update Notion page UUID (must be Ready to publish)
+        type: string
+        required: true
+      pr:
+        description: Merged PR number (verify only)
+        type: string
+        required: false
+  repository_dispatch:
+    types: [wln-update-ready]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# Serialize all feed writers; different approved editions share one feed.
+concurrency:
+  group: wln-docs-feed
+  cancel-in-progress: false
+
+jobs:
+  publishing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Validate event inputs
+        env:
+          OPERATION: ${{ inputs.operation || 'prepare' }}
+          PAGE_ID: ${{ inputs.page_id || github.event.client_payload.page_id }}
+          PR_NUMBER: ${{ inputs.pr }}
+        run: |
+          python - <<'PY'
+          import os, re, uuid
+          from tools.wln_publish import publication_key
+          operation = os.environ['OPERATION']
+          if operation not in {'prepare', 'verify'}:
+              raise SystemExit('Invalid operation')
+          page = str(uuid.UUID(os.environ['PAGE_ID']))
+          number = os.environ.get('PR_NUMBER', '')
+          if operation == 'verify' and not re.fullmatch(r'[1-9][0-9]*', number):
+              raise SystemExit('verify needs a positive PR number')
+          with open(os.environ['GITHUB_ENV'], 'a') as out:
+              out.write(f'WLN_OPERATION={operation}\nWLN_PAGE_ID={page}\n')
+              out.write(f'WLN_RECEIPT=docs/update-receipts/{publication_key(page)}.json\n')
+              if operation == 'verify':
+                  out.write(f'WLN_PR={number}\n')
+          PY
+      - name: Run publishing tests
+        run: python -m unittest discover -s tests -p 'test_wln*.py' -v
+      - name: Prepare the approved docs review PR
+        if: env.WLN_OPERATION == 'prepare'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTION_TOKEN: ${{ secrets.NOTION_UPDATES_TOKEN }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python tools/wln_publish.py prepare --page-id "$WLN_PAGE_ID"
+      - name: Verify exact human merge and deployed public content
+        if: env.WLN_OPERATION == 'verify'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NOTION_TOKEN: ${{ secrets.NOTION_UPDATES_TOKEN }}
+        run: |
+          python tools/wln_publish.py verify \
+            --page-id "$WLN_PAGE_ID" --pr "$WLN_PR" --receipt "$WLN_RECEIPT"
+
+# No artifacts: private source maps and reconciliation plans must not be uploaded
+# from this public repository. No status, tags, merges or email writes occur here.

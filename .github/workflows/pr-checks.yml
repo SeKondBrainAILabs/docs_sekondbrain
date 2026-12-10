@@ -21,6 +21,9 @@ jobs:
       - name: Pre-flight — tag balance, link resolution, no committed credentials
         run: python tools/preflight.py
 
+      - name: WLN publishing regression tests
+        run: python -m unittest discover -s tests -p 'test_wln*.py' -v
+
       - name: Generate llms.txt files
         run: python tools/gen_llms.py
 

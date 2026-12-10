@@ -546,6 +546,10 @@ def verify(page_id, pr, receipt_path, *, repo=DEFAULT_REPO, root=ROOT, notion=No
     info = command_json(["gh", "api", "repos/" + repo + "/pulls/" + str(pr)], root)
     if not isinstance(info, dict) or info.get("merged") is not True or not info.get("merged_at"):
         raise PublishError("Publication PR is not merged")
+    merger = info.get("merged_by") or {}
+    if (merger.get("type") != "User" or not isinstance(merger.get("login"), str)
+            or not merger["login"] or merger["login"].endswith("[bot]")):
+        raise PublishError("Publication PR needs an identifiable human merger")
     base = info.get("base", {})
     branch = "wln/docs-" + publication_key(source.page_id)
     if base.get("ref") != "main" or base.get("repo", {}).get("full_name") != repo:

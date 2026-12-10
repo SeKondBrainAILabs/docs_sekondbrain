@@ -12,7 +12,7 @@ This tracks implementation of existing WLN-05 and WLN-06, not editorial approval
 
 ## Test evidence
 
-`python3 -m unittest discover -s tests -p 'test_wln*.py' -q`: 78 tests passed. Two tests use a real local bare Git remote with mocked Notion/GitHub APIs to exercise initial preparation, retry and revoked approval without a network write. The remaining tests cover pure feed, service-boundary and authorization behavior.
+`python3 -m unittest discover -s tests -p 'test_wln*.py' -q`: 79 tests passed. Two tests use a real local bare Git remote with mocked Notion/GitHub APIs to exercise initial preparation, retry and revoked approval without a network write. The remaining tests cover pure feed, service-boundary and authorization behavior.
 
 `python3 tools/preflight.py`: passed. Existing llms, sitemap and compatibility-mirror generators passed; the canonical and compatibility feeds match byte-for-byte. Workflow YAML parsed successfully. `git diff --check` passed.
 

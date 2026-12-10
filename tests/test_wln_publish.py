@@ -316,6 +316,7 @@ class VerifyTests(unittest.TestCase):
         self.raw = pub.encoded_document(self.receipt)
         self.path.write_bytes(self.raw)
         self.info = {"merged": True, "merged_at": "2026-12-10T12:00:00Z", "html_url": PR_URL,
+                     "merged_by": {"type": "User", "login": "human-reviewer"},
                      "merge_commit_sha": SHA, "base": {"ref": "main", "repo": {"full_name": pub.DEFAULT_REPO}},
                      "head": {"ref": BRANCH}}
         self.blob = {"type": "file", "encoding": "base64", "content": base64.b64encode(self.raw).decode()}
@@ -356,6 +357,16 @@ class VerifyTests(unittest.TestCase):
         self.info["merged"] = False
         with self.assertRaisesRegex(pub.PublishError, "not merged"):
             self.verify()
+        self.live.assert_not_called()
+        self.plan.assert_not_called()
+
+    def test_bot_or_unknown_merger_is_not_human_publication(self):
+        for merger in (None, {}, {"type": "Bot", "login": "automation[bot]"},
+                       {"type": "User", "login": "automation[bot]"}):
+            with self.subTest(merger=merger):
+                self.info["merged_by"] = merger
+                with self.assertRaisesRegex(pub.PublishError, "human merger"):
+                    self.verify()
         self.live.assert_not_called()
         self.plan.assert_not_called()
 

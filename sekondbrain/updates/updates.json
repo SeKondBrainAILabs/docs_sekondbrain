@@ -1,3 +1,58 @@
 {
-  "items": []
+  "items": [
+    {
+      "body": "Opening or recalling a memory no longer changes its last-edited time just because it was read. This helps you distinguish recently edited memories from ones you've only viewed.",
+      "date": "2026-12-03",
+      "id": "2026-12-03-memory-edit-dates",
+      "kind": "update",
+      "title": "Reading memories keeps their edit dates unchanged"
+    },
+    {
+      "body": "Emailed referral invites now appear as Pending in Referral activity when they’re sent, and the Invited count updates straight away. You can keep track of the invites you’ve sent without waiting for your friend to open the link.",
+      "date": "2026-11-27",
+      "id": "2026-11-27-referral-invites-count-immediately",
+      "kind": "update",
+      "title": "Referral invites count as soon as they’re sent"
+    },
+    {
+      "body": "Awaiting release: When an AI assistant tries to replace a Kemory summary while resolving conflicting memories, it can receive a generic error. A prepared fix will explain why summaries cannot be replaced this way.",
+      "date": "2026-12-10",
+      "id": "issue-summary-conflict-error",
+      "kind": "known_issue",
+      "status": "open",
+      "title": "An assistant can show an error when resolving a summary conflict"
+    },
+    {
+      "body": "Resolved: Some AIs whose chats were synced by Kora for Chrome appeared as \"Not connected\" on Home instead of showing their chat-sync status. Home now shows \"Syncing through Kora\" for affected AIs, with chat totals and the last sync time.",
+      "date": "2026-12-10",
+      "id": "issue-kora-chat-sync-status",
+      "kind": "known_issue",
+      "status": "resolved",
+      "title": "Incorrect connection status for AIs synced through Kora"
+    },
+    {
+      "body": "Awaiting release: On ChatGPT, Counsel may open and close its tab without submitting a prompt. Enhance’s “Use enhanced” may fail to insert prompts that contain source links or are long. A fix is prepared.",
+      "date": "2026-12-10",
+      "id": "issue-chatgpt-prompt-insertion",
+      "kind": "known_issue",
+      "status": "open",
+      "title": "Counsel and Enhance may fail to insert prompts into ChatGPT"
+    },
+    {
+      "body": "Awaiting release: Kemory magic install in Claude Personal workspaces can stall during connection or fail when loading Kemory tools. A fix has been prepared.",
+      "date": "2026-12-10",
+      "id": "issue-claude-personal-magic-install",
+      "kind": "known_issue",
+      "status": "open",
+      "title": "Kemory magic install can stall or fail in Claude Personal workspaces"
+    },
+    {
+      "body": "Acknowledged: A registration issue prevented invited users from accessing Kemory after signing up. The reported accounts were repaired. A fix for the underlying registration issue is planned.",
+      "date": "2026-12-08",
+      "id": "issue-invited-account-activation",
+      "kind": "known_issue",
+      "status": "open",
+      "title": "Registration issue blocked invited users from accessing Kemory"
+    }
+  ]
 }

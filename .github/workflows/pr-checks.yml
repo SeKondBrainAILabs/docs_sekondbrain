@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # Match the feed-publication metadata used by Pages
 
       - uses: actions/setup-python@v7
         with:
@@ -23,6 +25,9 @@ jobs:
 
       - name: WLN publishing regression tests
         run: python -m unittest discover -s tests -p 'test_wln*.py' -v
+
+      - name: Stamp updates page from feed publication metadata
+        run: python tools/gen_updates_metadata.py
 
       - name: Generate llms.txt files
         run: python tools/gen_llms.py

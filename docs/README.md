@@ -8,6 +8,8 @@ The WLN publishing tools turn a human-approved Notion update into a docs review 
 
 The Friday drafting run must create one Draft row in the existing customer-updates database, separate from the newsletter issue. It uses the same frozen cutoff and source ledger. Only verified public releases and separately reviewed known issues belong in this feed; CEO, research, campaign and team sections remain in the newsletter.
 
+Docs coverage uses the last 30 days before that cutoff for both updates and substantive known-issue status evidence. Keep existing published entries, older history and unresolved approved issues visible. This docs window does not change the newsletter's 14-day window or its editorial lanes. The page's coverage label states the window, not completion of source review or backfill.
+
 Keep release evidence and source mappings in the private Notion page. Include exactly one JSON code block containing the bundle below. The UUIDs are examples, not real records. Use stable public item IDs, and preserve them when retrying.
 
 ```json
@@ -101,11 +103,18 @@ The canonical root URL without a fragment also selects Updates. Standard UTM att
 
 The page restores the current fragment after both JSON-fed lists render. Cold item links and static section links therefore target the final layout, including when the feed is delayed. Native replacement navigation preserves the exact URL and browser history; malformed or missing fragment targets do not navigate.
 
+## Page publication date
+
+`tools/gen_updates_metadata.py` writes the visible **Updated at** date into a semantic `<time>` near the top of the canonical updates page. It uses the committer timestamp of the last Git commit that changed `sekondbrain/updates/updates.json`, normalized to UTC. This is feed-publication metadata, not an item/status date or a claim that the 30-day review is complete. The feed schema stays unchanged for in-product consumers.
+
+Pages and PR checks fetch full history and run this generator before the content-derived files and `/kemory/` compatibility mirror. Unrelated commits and rebuilds retain the timestamp; a committed feed change supplies its own new timestamp. Missing/invalid history, shallow checkouts and uncommitted feed edits fail rather than use the browser/build clock or filesystem dates. Commit approved feed changes through the normal review flow before running the complete generation sequence. The generated `/kemory/updates/` page redirects to the canonical page; its feed remains a byte-for-byte copy.
+
 ## Run checks
 
 ```bash
 python -m unittest discover -s tests -p 'test_wln*.py' -v
 python tools/preflight.py
+python tools/gen_updates_metadata.py
 python tools/gen_llms.py
 python tools/gen_sitemap.py
 python tools/gen_kemory_aliases.py

@@ -1,6 +1,6 @@
 name: Deploy to Pages
 
-# Static site. No build step — the repo is what gets served.
+# Static site. Small deploy-time generators derive metadata and compatibility files.
 on:
   push:
     branches: [main]
@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          fetch-depth: 0   # gen_sitemap.py dates each page from its last commit
+          fetch-depth: 0   # Feed publication metadata and sitemap dates need full history
 
       - name: Guard the required files
         run: |
@@ -47,6 +47,9 @@ jobs:
 
       - name: WLN publishing regression tests
         run: python -m unittest discover -s tests -p 'test_wln*.py' -v
+
+      - name: Stamp updates page from feed publication metadata
+        run: python tools/gen_updates_metadata.py
 
       # Derived from the HTML at deploy time and gitignored, so they cannot go stale.
       - name: Generate llms.txt files

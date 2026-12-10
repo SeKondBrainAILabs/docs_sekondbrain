@@ -23,3 +23,9 @@ A read-only live `check-link` invocation correctly rejected the currently empty 
 Human-review and merge the implementation. Configure NOTION_UPDATES_TOKEN with access to the existing editorial database. Enable GitHub Actions to create PRs (the repository reported that option disabled); the CLI can otherwise use an authorized GitHub account. Review a current customer-update bundle and mark it Ready to publish, then manually dispatch prepare. Human merge the content PR, wait for deployment, dispatch verify, and perform exact-source reconciliation.
 
 No automatic Notion publication/approval status writes, no automatic source tags, no merge or email send. The Notion-event receiver is supplied but a live Notion bridge subscription is not installed. The companion Core_Backend release guard has its own review/deployment. The Friday Manus drafting prompt was repaired but remains paused.
+
+## Review handoff
+
+Docs implementation: [PR #64](https://github.com/SeKondBrainAILabs/docs_sekondbrain/pull/64), with green implementation PR CI. Companion newsletter release guard: [Core_Backend PR #1019](https://github.com/SeKondBrainAILabs/Core_Backend/pull/1019). Its focused suite passes 30 tests with 100% statement coverage of the new gate; the database-free newsletter regression suite passes 530 tests, and five import-layer tests pass. PostgreSQL-backed suites and provider sends were not run. Backend CI status is not readable with the current integration scope.
+
+Both existing WLN task bodies contain review links, test evidence and activation dependencies. They remain In progress pending human review and rollout, not complete or published. The schedule remains paused; its timezone metadata changed on the detail-only update and must be corrected/revalidated against the intended Friday time before activation. No recurring process was enabled.

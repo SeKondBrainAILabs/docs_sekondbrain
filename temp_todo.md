@@ -17,4 +17,4 @@
 - [x] Exact human-merged PR + exact deployed feed -> private reconciliation evidence, never premature tags.
 - [x] Empty/stale newsletter destination fails validation.
 - [x] Unit tests and existing repository preflight pass.
-- [ ] Review PR and source tracker evidence delivered; operational setup gaps listed.
+- [x] Review PR and source tracker evidence delivered; operational setup gaps listed.

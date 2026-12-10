@@ -1,6 +1,6 @@
 # WLN publishing contract
 
-Version 1.2. Existing work items: WLN-05/S9N-11698 and WLN-06/S9N-11699. This is an additive CLI integration for the existing static docs repository, not a new editorial system or sender.
+Version 1.3. Existing work items: WLN-05/S9N-11698 and WLN-06/S9N-11699. This is an additive CLI integration for the existing static docs repository, not a new editorial system or sender.
 
 ## Inputs and trust boundaries
 
@@ -24,6 +24,12 @@ An identical event reuses the review PR and does not duplicate feed items. Shipp
 
 Known issues are end-user-readable bugs and current status for Kemory, Chrome Extension, kReasoning and Core Backend. Source them from existing tracker bug types and component/product evidence, not only the legacy inline issues table. Shipped-release filters do not determine whether an unresolved bug exists. New approval bundles require explicit open/resolved status; richer supported status belongs in the body. Done or a merge alone never means resolved. Keep unresolved approved issues visible; the newsletter's 14-day window selects new substantive status evidence. Never invent a newer date, fix, workaround or ETA to pass a gate. Customer-safety review and separate human publication approval remain required.
 
+## Docs coverage and publication date
+
+Docs source coverage is the last 30 days before the frozen cutoff for updates and substantive known-issue status evidence. Newsletter lanes and its 14-day window are unchanged. Retain existing published items, historical data and unresolved approved issues; the browser must not hide entries based on age. The coverage label does not certify completed review or backfill.
+
+The visible Updated at date is generated into a semantic `<time>` in the canonical HTML from the committer timestamp of the last commit changing `sekondbrain/updates/updates.json`, normalized to UTC. It is independent of individual item/status dates and the current browser/build time. A rebuild or unrelated commit must not advance it. Missing/invalid metadata, shallow history and uncommitted feed edits fail closed. Run generation before content-derived files and the shared `/kemory/` compatibility mirror. Do not add publication metadata to the in-product feed schema or maintain a separate alias feed.
+
 ## Test gate
 
 Standard-library unittest covers valid bundles, rejected private/invalid data, duplicate and retry boundaries, approval and revocation gates, unmerged content and stale publication. The repository's existing preflight and generated-file checks remain required. No test makes a live service call.
@@ -31,6 +37,8 @@ Standard-library unittest covers valid bundles, rejected private/invalid data, d
 The page must restore the current requested fragment after both asynchronous feed lists render. Native fragment targeting and scrolling must work without changing the URL, query, hash, history length or history state. Unknown, empty or malformed fragments must remain safe. Four dependency-free source-contract tests guard the render boundary and native replacement behavior; separate intercepted-HTTP Chromium evidence checks actual targeting and scrolling with immediate and delayed feeds.
 
 ## Changelog
+
+1.3: Set docs-only coverage to 30 days while retaining history and unresolved issues. Add feed-commit-derived UTC publication metadata without changing the feed schema or newsletter window.
 
 1.2: Clarify known-issue bug scope and customer-readable status. Allow newer-date human-approved refreshes under one stable issue ID, retain immutable shipped updates, and require explicit issue status in new bundles. Empty issue lists describe publication, not absence of bugs.
 

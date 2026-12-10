@@ -18,3 +18,12 @@
 - [x] Empty/stale newsletter destination fails validation.
 - [x] Unit tests and existing repository preflight pass.
 - [x] Review PR and source tracker evidence delivered; operational setup gaps listed.
+
+## Real-data dry-run follow-up
+
+- Fragment agent owned canonical updates/index.html, tests/test_wln_page.py and the private standalone browser harness; parent owned tracker, contract, runbook and commit/PR updates. No overlapping file edits.
+- [x] Two real unapproved draft items generated outside the public repository; no publication or source-state mutation.
+- [x] Cold async item/section fragment bug reproduced, fixed and checked with immediate and delayed feeds.
+- [x] 83 unit tests, preflight, alias generation and diff checks pass; both standalone Chromium fixture and real-draft runs pass 85 checks each.
+- [x] Seven real-draft backend checks pass with intercepted HTTP; no database or email-provider access.
+- [ ] Human review, live editorial approval and deployment remain separate rollout gates.

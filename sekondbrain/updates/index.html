@@ -123,6 +123,12 @@
       var items = (feed && feed.items) || [];
       render("updates-list", items, "update");
       render("issues-list", items, "known_issue");
+      var fragment;
+      try { fragment = decodeURIComponent(location.hash.slice(1)); } catch (_) { return; }
+      if (fragment && document.getElementById(fragment)) {
+        // Retry native fragment navigation after insertion, without adding history.
+        location.replace(location.href);
+      }
     })
     .catch(function () {});
 })();

@@ -1,6 +1,6 @@
 # WLN publishing contract
 
-Version 1.0. Existing work items: WLN-05/S9N-11698 and WLN-06/S9N-11699. This is an additive CLI integration for the existing static docs repository, not a new editorial system or sender.
+Version 1.1. Existing work items: WLN-05/S9N-11698 and WLN-06/S9N-11699. This is an additive CLI integration for the existing static docs repository, not a new editorial system or sender.
 
 ## Inputs and trust boundaries
 
@@ -25,3 +25,9 @@ An identical event reuses the review PR and does not duplicate feed items. Reusi
 ## Test gate
 
 Standard-library unittest covers valid bundles, rejected private/invalid data, duplicate and retry boundaries, approval and revocation gates, unmerged content and stale publication. The repository's existing preflight and generated-file checks remain required. No test makes a live service call.
+
+The page must restore the current requested fragment after both asynchronous feed lists render. Native fragment targeting and scrolling must work without changing the URL, query, hash, history length or history state. Unknown, empty or malformed fragments must remain safe. Four dependency-free source-contract tests guard the render boundary and native replacement behavior; separate intercepted-HTTP Chromium evidence checks actual targeting and scrolling with immediate and delayed feeds.
+
+## Changelog
+
+1.1: Restore cold/direct fragment navigation after JSON rendering and add source-contract regression tests. Approval, publication and reconciliation boundaries are unchanged.

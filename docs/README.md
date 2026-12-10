@@ -87,6 +87,8 @@ An empty relevant feed or absent item anchor fails the check. Item anchors are c
 
 The canonical root URL without a fragment also selects Updates. Standard UTM attribution fields are supported; arbitrary redirect or private query parameters are rejected. The companion Core_Backend change wires the same empty-feed and missing-anchor checks into its issue-level release rehearsal. Both implementations must be merged and rolled out independently.
 
+The page restores the current fragment after both JSON-fed lists render. Cold item links and static section links therefore target the final layout, including when the feed is delayed. Native replacement navigation preserves the exact URL and browser history; malformed or missing fragment targets do not navigate.
+
 ## Run checks
 
 ```bash
@@ -105,6 +107,6 @@ The implementation must be reviewed and merged, the Notion secret configured and
 
 ## Implementation review handoff
 
-[Docs PR #64](https://github.com/SeKondBrainAILabs/docs_sekondbrain/pull/64) contains this publisher and verifier. [Core_Backend PR #1019](https://github.com/SeKondBrainAILabs/Core_Backend/pull/1019) contains the issue-level newsletter destination guard. Both need human review and independent rollout. Docs tests: 79 passed. Backend gate: 30 focused tests with 100% statement coverage; 530 database-free newsletter tests and five import-layer tests passed. No provider send or PostgreSQL-backed suite was run.
+[Docs PR #64](https://github.com/SeKondBrainAILabs/docs_sekondbrain/pull/64) contains this publisher and verifier. [Core_Backend PR #1019](https://github.com/SeKondBrainAILabs/Core_Backend/pull/1019) contains the issue-level newsletter destination guard. Both need human review and independent rollout. Docs tests: 83 passed. A separate Chromium dry run passed 85 checks with the real unapproved draft and 85 with a synthetic fixture; seven backend real-draft checks passed with intercepted HTTP. Backend gate: 30 focused tests with 100% statement coverage; 530 database-free newsletter tests and five import-layer tests passed. No provider send or PostgreSQL-backed suite was run.
 
 The Friday drafting prompt includes the missing separate docs Draft and source bundle, but remains paused until “WLN go live”. Its detail-only update returned Europe/Paris instead of the prior Asia/Dubai timezone while retaining cron `0 0 5 * * 5`. Reconcile that metadata with the intended Friday time before activation; the existing prompt says 05:00 UTC / 09:00 Dubai. No live Notion-event bridge was installed. Manual dispatch or the authorized CLI is the first-run path.

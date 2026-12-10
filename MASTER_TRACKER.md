@@ -12,11 +12,21 @@ This tracks implementation of existing WLN-05 and WLN-06, not editorial approval
 
 ## Test evidence
 
-`python3 -m unittest discover -s tests -p 'test_wln*.py' -q`: 79 tests passed. Two tests use a real local bare Git remote with mocked Notion/GitHub APIs to exercise initial preparation, retry and revoked approval without a network write. The remaining tests cover pure feed, service-boundary and authorization behavior.
+`python3 -m unittest discover -s tests -p 'test_wln*.py' -q`: 83 tests passed, including four new async-fragment source-contract tests. Two tests use a real local bare Git remote with mocked Notion/GitHub APIs to exercise initial preparation, retry and revoked approval without a network write. The remaining tests cover pure feed, service-boundary and authorization behavior.
 
 `python3 tools/preflight.py`: passed. Existing llms, sitemap and compatibility-mirror generators passed; the canonical and compatibility feeds match byte-for-byte. Workflow YAML parsed successfully. `git diff --check` passed.
 
 A read-only live `check-link` invocation correctly rejected the currently empty public feed with a nonzero exit. No live approval-to-PR run was possible because no Ready to publish record exists.
+
+## Real-data backfill dry run
+
+The frozen rolling 14-day run ending 2026-12-10T13:36:54Z returned 36 complete candidates. Nineteen fallback-date candidates were held for bulk-close days. Independent review of the remaining 17 produced two safe drafts, 12 review holds and three internal-only exclusions. Public sync was not a gate. The draft and private source evidence remain outside this public repository; the checked-in feed is unchanged.
+
+Local generation passed strict validation, exact-byte retry idempotence, item/link matching and private-identifier exclusion. Seven intercepted-HTTP backend cases using the real two-item draft passed. No Notion record, approval, source tag, live content, email or schedule was changed by this run.
+
+Browser testing exposed a real regression: cold item-fragment links did not select or scroll to asynchronously inserted rows. After both lists render, the page now safely decodes the current fragment and retries native fragment navigation for an existing target with `location.replace(location.href)`. The exact URL, attribution parameters and history remain unchanged.
+
+The standalone Chromium harness passed 85/85 checks with a synthetic update/known-issue fixture and 85/85 with the real unapproved draft. Each run includes 13 pure checks and 72 browser checks. Coverage includes immediate/350ms feeds, `:target` and viewport position, static known-issues layout shifts, current hash changes during loading, encoded/malformed/missing fragments and URL/history preservation. All HTTP was intercepted. Real drafts, screenshots, source mappings and per-item reviews were not uploaded to GitHub. Browser behavior was checked in Chromium, not Safari or Firefox.
 
 ## Rollout dependencies
 

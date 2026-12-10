@@ -83,9 +83,10 @@ class BundlePositiveTests(unittest.TestCase):
         )
         self.assertEqual(len(validate_bundle(private)["items"]), 3)
 
-    def test_optional_fields_really_are_optional(self):
+    def test_update_status_and_issue_link_remain_optional(self):
         self.assertEqual(validate_bundle(bundle())["items"], [item()])
-        self.assertEqual(validate_bundle(bundle(item("sync-delay", "known_issue")))["items"][0]["kind"], "known_issue")
+        issue = item("sync-delay", "known_issue", status="open")
+        self.assertEqual(validate_bundle(bundle(issue))["items"], [issue])
 
     def test_compact_notion_ids_and_uppercase_uuid_identity(self):
         private = bundle()
@@ -186,6 +187,13 @@ class BundleNegativeTests(unittest.TestCase):
             with self.subTest(status=invalid):
                 self.assertRaises(ValueError, validate_bundle, bundle(item(status=invalid)))
 
+    def test_known_issues_require_explicit_valid_status_in_approved_bundles(self):
+        missing = item("sync-delay", "known_issue")
+        self.assertRaises(ValueError, validate_bundle, bundle(missing))
+        for invalid in (None, "", "closed", "OPEN", "investigating", "in_testing", [], False):
+            with self.subTest(status=invalid):
+                self.assertRaises(ValueError, validate_bundle, bundle({**missing, "status": invalid}))
+
     def test_item_ids_are_unique_safe_and_not_reserved(self):
         for invalid in ("", "A-slug", "one_two", "has space", "../escape", "a/b", "-slug", "slug-", "a--b", "#fragment", "é", "updates", "known-issues", "updates-list", "issues-list", UPDATE_ID, UPDATE_ID.replace("-", "")):
             with self.subTest(id=invalid):
@@ -277,12 +285,148 @@ class MergeTests(unittest.TestCase):
         private["sources"]["faster-search"] = [OTHER_SOURCE_ID]
         self.assertEqual(merge_feed(first, private), first)
 
-    def test_conflict_in_any_public_field_is_rejected(self):
-        existing = {"items": [item("sync-delay", "known_issue", status="open")]}
-        for change in ({"title": "Changed"}, {"body": "Changed"}, {"date": "2026-12-11"}, {"kind": "update"}, {"status": "resolved"}, {"link": "https://example.com/help"}):
+    def test_update_conflict_in_any_public_field_is_rejected(self):
+        existing = {"items": [item()]}
+        for change in ({"title": "Changed"}, {"body": "Changed"}, {"date": "2026-12-11"}, {"kind": "known_issue", "status": "open"}, {"status": "resolved"}, {"link": "https://example.com/help"}):
             with self.subTest(change=change):
-                changed = {**existing["items"][0], **change}
+                changed = {**existing["items"][0], "date": "2026-12-11", **change}
                 self.assertRaises(ValueError, merge_feed, existing, bundle(changed))
+
+    def test_known_issue_resolves_in_place_with_stable_id_and_single_row(self):
+        issue = item("sync-delay", "known_issue", status="open", date="2026-12-08")
+        resolved = {**issue, "date": "2026-12-09", "status": "resolved",
+                    "body": "The sync delay is fixed. Memories now sync normally."}
+        merged = merge_feed({"items": [issue]}, bundle(resolved))
+        self.assertEqual(merged, {"items": [resolved]})
+        self.assertEqual([entry["id"] for entry in merged["items"]], [issue["id"]])
+
+    def test_known_issue_date_only_change_cannot_create_freshness(self):
+        for status in ("open", "resolved"):
+            with self.subTest(status=status):
+                issue = item("sync-delay", "known_issue", status=status, date="2026-12-08")
+                existing = {"items": [issue]}
+                private = bundle({**issue, "date": "2026-12-09"})
+                before = deepcopy((existing, private))
+                self.assertRaises(ValueError, merge_feed, existing, private)
+                self.assertEqual((existing, private), before)
+
+    def test_resolved_known_issue_can_reopen_with_newer_verified_date(self):
+        issue = item("sync-delay", "known_issue", status="resolved", date="2026-12-08")
+        reopened = {**issue, "date": "2026-12-09", "status": "open",
+                    "body": "Some memories are delayed again. We are investigating."}
+        self.assertEqual(merge_feed({"items": [issue]}, bundle(reopened)), {"items": [reopened]})
+
+    def test_known_issue_current_body_refresh_replaces_whole_record(self):
+        for status in ("open", "resolved"):
+            with self.subTest(status=status):
+                issue = item("sync-delay", "known_issue", status=status,
+                             date="2026-12-08", link="https://example.com/help")
+                refreshed = {**issue, "date": "2026-12-09", "title": "Memory sync delay",
+                             "body": "The latest verified sync information is available here."}
+                del refreshed["link"]
+                self.assertEqual(merge_feed({"items": [issue]}, bundle(refreshed)), {"items": [refreshed]})
+
+    def test_known_issue_exact_retry_is_noop_at_same_date(self):
+        issue = item("sync-delay", "known_issue", status="open", date="2026-12-08")
+        resolved = {**issue, "date": "2026-12-09", "status": "resolved"}
+        for current in (issue, resolved):
+            with self.subTest(status=current["status"]):
+                existing = {"items": [current]}
+                private = bundle(current)
+                before = deepcopy((existing, private))
+                self.assertEqual(merge_feed(existing, private), existing)
+                self.assertEqual((existing, private), before)
+
+    def test_known_issue_refresh_preserves_history_order_and_detached_inputs(self):
+        old = item("older-change", date="2026-01-01")
+        issue = item("sync-delay", "known_issue", status="open", date="2026-12-08")
+        other_issue = item("other-issue", "known_issue", status="resolved", date="2026-12-07")
+        shipped = item("later-change", date="2026-12-09")
+        refreshed = {**issue, "date": "2026-12-09", "status": "resolved", "body": "Memory sync is fixed."}
+        new_update = item()
+        new_issue = item("new-issue", "known_issue", status="open")
+        existing = {"items": [old, issue, other_issue, shipped]}
+        private = bundle(new_update, refreshed, new_issue)
+        before = deepcopy((existing, private))
+        merged = merge_feed(existing, private)
+        self.assertEqual(merged, {"items": [old, refreshed, other_issue, shipped, new_update, new_issue]})
+        self.assertEqual(merge_feed(merged, private), merged)
+        self.assertEqual((existing, private), before)
+        for entry in merged["items"]:
+            entry["body"] = "Detached"
+        self.assertEqual((existing, private), before)
+
+    def test_cross_kind_changes_are_rejected_even_with_newer_date(self):
+        for previous_kind, next_kind in (("update", "known_issue"), ("known_issue", "update")):
+            with self.subTest(previous_kind=previous_kind):
+                previous = item(kind=previous_kind, status="open", date="2026-12-08")
+                changed = {**previous, "kind": next_kind, "date": "2026-12-09"}
+                self.assertRaises(ValueError, merge_feed, {"items": [previous]}, bundle(changed))
+
+    def test_known_issue_changes_require_strictly_newer_date(self):
+        for previous_status, next_status in (("open", "resolved"), ("resolved", "open")):
+            issue = item("sync-delay", "known_issue", status=previous_status)
+            for stale_date in ("2026-12-09", "2026-12-10"):
+                for change in ({"title": "Changed"}, {"body": "Changed"}, {"status": next_status},
+                               {"link": "https://example.com/help"}):
+                    with self.subTest(status=previous_status, date=stale_date, change=change):
+                        private = bundle({**issue, "date": stale_date, **change})
+                        existing = {"items": [issue]}
+                        before = deepcopy((existing, private))
+                        self.assertRaises(ValueError, merge_feed, existing, private)
+                        self.assertEqual((existing, private), before)
+        self.assertRaises(ValueError, merge_feed, {"items": [issue]}, bundle({**issue, "date": "2026-12-09"}))
+
+    def test_stale_approved_bundle_cannot_roll_back_resolved_issue(self):
+        issue = item("sync-delay", "known_issue", status="open", date="2026-12-08")
+        stale = bundle(issue)
+        resolved = {**issue, "status": "resolved", "date": "2026-12-09"}
+        current = merge_feed({"items": [issue]}, bundle(resolved))
+        self.assertRaises(ValueError, merge_feed, current, stale)
+        self.assertEqual(current, {"items": [resolved]})
+
+    def test_known_issue_refresh_rejects_missing_or_unknown_status(self):
+        issue = item("sync-delay", "known_issue", status="open", date="2026-12-08")
+        missing = {**issue, "date": "2026-12-09"}
+        del missing["status"]
+        for changed in (missing, {**missing, "status": "investigating"}):
+            with self.subTest(changed=changed):
+                self.assertRaises(ValueError, merge_feed, {"items": [issue]}, bundle(changed))
+
+    def test_legacy_statusless_issue_is_preserved_without_inference(self):
+        legacy = item("sync-delay", "known_issue", date="2026-12-08")
+        existing = {"items": [legacy]}
+        merged = merge_feed(existing, bundle())
+        self.assertEqual(merged, {"items": [legacy, item()]})
+        self.assertNotIn("status", merged["items"][0])
+        self.assertTrue(verify_publication([legacy], merged, PAGE))
+        self.assertTrue(check_newsletter_link(CANONICAL + "#known-issues", merged, PAGE))
+        self.assertRaises(ValueError, merge_feed, existing, bundle(legacy))
+
+    def test_legacy_issue_refresh_needs_explicit_status_and_newer_date(self):
+        legacy = item("sync-delay", "known_issue", date="2026-12-08")
+        for status in ("open", "resolved"):
+            with self.subTest(status=status):
+                explicit = {**legacy, "status": status}
+                self.assertRaises(ValueError, merge_feed, {"items": [legacy]}, bundle(explicit))
+                refreshed = {**explicit, "date": "2026-12-09"}
+                self.assertEqual(merge_feed({"items": [legacy]}, bundle(refreshed)), {"items": [refreshed]})
+
+    def test_known_issue_refresh_still_enforces_public_privacy_guards(self):
+        issue = item("sync-delay", "known_issue", status="open", date="2026-12-08")
+        for change in ({"title": "Contact person@example.com"}, {"body": "password: private-value"},
+                       {"link": "https://notion.so/private"}, {"private_notes": "Private"}):
+            with self.subTest(change=change):
+                changed = {**issue, "date": "2026-12-09", **change}
+                self.assertRaises(ValueError, merge_feed, {"items": [issue]}, bundle(changed))
+
+    def test_conflict_after_valid_issue_refresh_leaves_both_inputs_unchanged(self):
+        issue = item("sync-delay", "known_issue", status="open", date="2026-12-08")
+        existing = {"items": [issue, item()]}
+        private = bundle({**issue, "date": "2026-12-09", "status": "resolved"}, item(body="Changed"))
+        before = deepcopy((existing, private))
+        self.assertRaises(ValueError, merge_feed, existing, private)
+        self.assertEqual((existing, private), before)
 
     def test_rejects_invalid_existing_history_not_silently_sanitized(self):
         for existing in (None, [], {}, {"items": [], "sources": {}}, {"items": [item(), item()]}, {"items": [item(private_note="Private")]}, {"items": [item(body="Contact person@example.com")]}):

@@ -27,3 +27,11 @@
 - [x] 83 unit tests, preflight, alias generation and diff checks pass; both standalone Chromium fixture and real-draft runs pass 85 checks each.
 - [x] Seven real-draft backend checks pass with intercepted HTTP; no database or email-provider access.
 - [ ] Human review, live editorial approval and deployment remain separate rollout gates.
+
+## Known-issues clarification
+
+- Feed agent owned tools/wln_feed.py and tests/test_wln_feed.py; parent owned documentation, empty-state wording, Notion rules and the paused schedule instruction. No overlapping edits.
+- [x] Bug/current-status scope recorded for Kemory, Chrome Extension, kReasoning and Core Backend with plain end-user copy and existing tracker fields.
+- [x] Explicit issue status, stable-ID newer-date refresh and stale/same-date conflict holds implemented; shipped updates and kinds stay immutable.
+- [x] 98 unit tests pass, including 15 added status-lifecycle regressions and date-only freshness rejection; preflight passes.
+- [x] Existing schedule remains paused with timing, connectors and run mode unchanged. No public content, bug status, approval or send changed.

@@ -147,7 +147,7 @@ def _public_copy(value, label):
     return value
 
 
-def _items(items, *, nonempty=False):
+def _items(items, *, nonempty=False, require_issue_status=False):
     if not isinstance(items, list) or (nonempty and not items):
         _fail("items must be a list" + (" with at least one item" if nonempty else ""))
     result = []
@@ -173,6 +173,8 @@ def _items(items, *, nonempty=False):
             _fail("item kind must be explicit: update or known_issue")
         _public_copy(item["title"], "item title")
         _public_copy(item["body"], "item body")
+        if require_issue_status and item["kind"] == "known_issue" and "status" not in item:
+            _fail("approved known issue requires an explicit status")
         if "status" in item and (not isinstance(item["status"], str) or item["status"] not in ("open", "resolved")):
             _fail("item status must be open or resolved")
         if "link" in item:
@@ -194,13 +196,14 @@ def validate_bundle(bundle):
     UUIDs may be standard hyphenated or compact Notion hex identities. Alternate
     case/format spellings denote the same identity and cannot duplicate a source.
     Unknown fields are rejected at every boundary, not silently stripped.
+    Approved known issues require explicit status; legacy feed reads do not.
     """
     if not isinstance(bundle, dict) or set(bundle) != _BUNDLE_FIELDS:
         _fail("bundle has missing or unknown fields")
     if type(bundle["schema_version"]) is not int or bundle["schema_version"] != 1:
         _fail("unsupported bundle schema version")
     _uuid(bundle["update_id"], "update_id")
-    public_items = _items(bundle["items"], nonempty=True)
+    public_items = _items(bundle["items"], nonempty=True, require_issue_status=True)
     sources = bundle["sources"]
     if not isinstance(sources, dict) or set(sources) != {item["id"] for item in public_items}:
         _fail("sources must cover every item with no extra item ids")
@@ -214,22 +217,34 @@ def validate_bundle(bundle):
 
 
 def merge_feed(existing, bundle):
-    """Append new approved items in bundle order; retain all historical order.
+    """Append approved items or refresh known issues without changing row order.
 
-    An identical item is a no-op. Any difference for an existing id raises, even
-    a status-only change: changing approved history requires a new item id.
+    Exact retries are no-ops. Updates and item kinds are immutable. A changed
+    known issue requires a strictly newer substantive verified status date;
+    equal-date conflicts require manual correction, never an invented date.
+    The caller must verify current human approval of the exact bundle.
     """
     merged = _feed(existing)
     approved = validate_bundle(bundle)
-    by_id = {item["id"]: item for item in merged["items"]}
+    by_id = {item["id"]: index for index, item in enumerate(merged["items"])}
     for item in approved["items"]:
-        previous = by_id.get(item["id"])
-        if previous is not None:
-            if previous != item:
+        index = by_id.get(item["id"])
+        if index is not None:
+            previous = merged["items"][index]
+            if previous == item:
+                continue
+            if previous["kind"] != "known_issue" or item["kind"] != "known_issue":
                 _fail("existing item id conflicts with approved content")
+            if item["date"] <= previous["date"]:
+                _fail("changed known issue requires a strictly newer verified date")
+            if {key: value for key, value in item.items() if key != "date"} == {
+                key: value for key, value in previous.items() if key != "date"
+            }:
+                _fail("known issue refresh requires more than a date-only change")
+            merged["items"][index] = item
         else:
+            by_id[item["id"]] = len(merged["items"])
             merged["items"].append(item)
-            by_id[item["id"]] = item
     return merged
 
 

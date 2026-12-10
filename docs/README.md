@@ -31,7 +31,19 @@ Keep release evidence and source mappings in the private Notion page. Include ex
 }
 ```
 
-Each item can also have a public HTTPS `link`. Known issues use `kind: "known_issue"` and `status: "open"` or `"resolved"`. These are existing feed fields. No new tracker columns are required. The public feed never contains the `sources` map or the Notion update ID.
+Each item can also have a public HTTPS `link`. New approved known issues require `kind: "known_issue"` and explicit `status: "open"` or `"resolved"`. These are existing feed fields. No new tracker columns are required. The public feed never contains the `sources` map or the Notion update ID.
+
+### Known issues are bugs and their current customer status
+
+Read the existing tracker bug types (`Work item type = Bug` or the Bug option in `Task type`) for Kemory, Chrome Extension, kReasoning and Core Backend. Use existing project/product/feature relations and supporting component evidence. Do not rely only on the old inline known-issues database. Public sync is not a gate. `Public table = Hide` remains a hold. Do not change product settings or add tracker columns; this explicit bug scope is separate from the shipped product-news filter.
+
+Each entry describes the user-visible symptom and affected experience, its supported current status, and a verified workaround if available. Reuse accurate Public title/Public description; review them for safety. Keep internal component names, customer identities, confidential incident details and blame out of customer copy. Internal-only maintenance and feature requests do not qualify. Never invent a workaround or ETA.
+
+Readable statuses can be Acknowledged, Investigating, Fix in progress, Fix in testing, Awaiting release or Resolved, when supported by the source. The binary feed status remains open until the production fix is verified; Done, a merge, staging or production approval alone is not resolution. Put the more specific readable status in the body. Public status overrides cannot overstate the evidence; Archived/Duplicate requires canonical-issue reconciliation rather than an automatic resolved label.
+
+Keep unresolved approved docs issues visible until verified resolution. Their age or an Already included tag must not suppress a later status update. Recheck current state and hold stale or disputed claims. The newsletter's rolling 14-day window selects substantive new issue/status evidence; it does not turn an unchanged old issue into new news. An empty approved set means no published known issues, not no bugs.
+
+Use one stable public ID per issue. A fresh approved bundle may resolve, reopen or refresh the issue in place only with a strictly newer `date`, preserving other entries and their order. For known issues, date means the last substantive verified status update. A date-only change is rejected. Never invent a newer date to bypass a conflict. Equal-date conflicting edits require an explicit human-reviewed correction. Exact retries are no-ops, shipped update records remain immutable, and item kinds cannot change. Legacy feeds lacking issue status remain readable, but new approval bundles must state it.
 
 The human approver reviews the visible copy, the exact JSON code block, release evidence and safety audit, then sets the customer-update Status to `Ready to publish`. Newsletter approval does not grant this permission. Editing or revoking the source invalidates an in-progress build.
 
@@ -47,7 +59,7 @@ python tools/wln_publish.py prepare \
   --page-id 11111111-1111-4111-8111-111111111111
 ```
 
-The tool reads the current Notion record rather than trusting an event payload. It rejects a wrong database, missing approval, invalid public fields or private content. It preserves existing feed history and reuses one deterministic branch/PR on a retry. A changed item cannot silently overwrite a historical entry. It rechecks source state before pushing and runs repository checks. Review the diff before merging.
+The tool reads the current Notion record rather than trusting an event payload. It rejects a wrong database, missing approval, invalid public fields or private content. It preserves unrelated feed history and reuses one deterministic branch/PR on a retry. Shipped update records cannot be overwritten; a known issue can refresh only under the approved, newer-date rule above. It rechecks source state before pushing and runs repository checks. Review the diff before merging.
 
 The GitHub Actions workflow **WLN docs review and verification** exposes the same prepare command. Configure the repository secret `NOTION_UPDATES_TOKEN` with a Notion integration granted access to the existing customer-updates database. GitHub Actions must be allowed to create pull requests; its token requires contents and pull-requests write permissions. This build does not create or rotate any secret.
 
@@ -107,6 +119,6 @@ The implementation must be reviewed and merged, the Notion secret configured and
 
 ## Implementation review handoff
 
-[Docs PR #64](https://github.com/SeKondBrainAILabs/docs_sekondbrain/pull/64) contains this publisher and verifier. [Core_Backend PR #1019](https://github.com/SeKondBrainAILabs/Core_Backend/pull/1019) contains the issue-level newsletter destination guard. Both need human review and independent rollout. Docs tests: 83 passed. A separate Chromium dry run passed 85 checks with the real unapproved draft and 85 with a synthetic fixture; seven backend real-draft checks passed with intercepted HTTP. Backend gate: 30 focused tests with 100% statement coverage; 530 database-free newsletter tests and five import-layer tests passed. No provider send or PostgreSQL-backed suite was run.
+[Docs PR #64](https://github.com/SeKondBrainAILabs/docs_sekondbrain/pull/64) contains this publisher and verifier. [Core_Backend PR #1019](https://github.com/SeKondBrainAILabs/Core_Backend/pull/1019) contains the issue-level newsletter destination guard. Both need human review and independent rollout. Docs tests: 98 passed. The initial separate Chromium dry run passed 85 checks with the real unapproved draft and 85 with a synthetic fixture; seven backend real-draft checks passed with intercepted HTTP. Backend gate: 30 focused tests with 100% statement coverage; 530 database-free newsletter tests and five import-layer tests passed. No provider send or PostgreSQL-backed suite was run.
 
 The Friday drafting prompt includes the missing separate docs Draft and source bundle, but remains paused until “WLN go live”. Its detail-only update returned Europe/Paris instead of the prior Asia/Dubai timezone while retaining cron `0 0 5 * * 5`. Reconcile that metadata with the intended Friday time before activation; the existing prompt says 05:00 UTC / 09:00 Dubai. No live Notion-event bridge was installed. Manual dispatch or the authorized CLI is the first-run path.

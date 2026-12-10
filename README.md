@@ -2,6 +2,10 @@
 
 Public technical documentation for SeKondBrain products. Static HTML, served by GitHub Pages.
 
+Customer-update publishing commands, approval gates and setup are documented in
+[docs/README.md](docs/README.md). The public updates feed is maintained through
+review PRs; publication and source marking remain human-controlled.
+
 This repo gives the Kemory MCP connector a public documentation URL — a page a reviewer or a
 prospective user can read and vet *before* connecting anything, without an account and without
 claiming a credential.

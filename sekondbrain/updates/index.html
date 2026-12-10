@@ -62,7 +62,7 @@
 
     <section id="known-issues">
       <h2>Known issues</h2>
-      <div id="issues-list"><p class="empty">No known issues.</p></div>
+      <div id="issues-list"><p class="empty">No known issues published.</p></div>
     </section>
 
     <section id="source">
@@ -123,6 +123,12 @@
       var items = (feed && feed.items) || [];
       render("updates-list", items, "update");
       render("issues-list", items, "known_issue");
+      var fragment;
+      try { fragment = decodeURIComponent(location.hash.slice(1)); } catch (_) { return; }
+      if (fragment && document.getElementById(fragment)) {
+        // Retry native fragment navigation after insertion, without adding history.
+        location.replace(location.href);
+      }
     })
     .catch(function () {});
 })();

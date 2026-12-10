@@ -1,0 +1,65 @@
+{
+  "expected_items": [
+    {
+      "body": "Ask can now use the previous answer when you select a follow-up button such as “Summarise that answer” in the web dashboard. These replies stay in the same conversation and include a fresh search of your memories on its topic. Typed follow-ups are unchanged.",
+      "date": "2026-11-13",
+      "id": "2026-11-13-ask-follow-up-conversation",
+      "kind": "update",
+      "title": "Ask follow-up buttons can use the previous answer"
+    },
+    {
+      "body": "Counsel answers in Kora for Chrome now include a PDF download when at least two AIs respond and a synthesis is available. Download the result to keep or share outside the conversation.",
+      "date": "2026-11-13",
+      "id": "counsel-answer-pdf-download",
+      "kind": "update",
+      "title": "Download Counsel answers as PDFs"
+    },
+    {
+      "body": "Answers on your phone now keep wide tables and code blocks inside scrollable frames, with a Copy button for code. Open cited images in a full-screen viewer, and play cited audio or video with the related transcript where available.",
+      "date": "2026-11-14",
+      "id": "phone-answers-code-and-media",
+      "kind": "update",
+      "title": "Code and media are easier to use in phone answers"
+    },
+    {
+      "body": "Open You → Kora on your phone to choose the Kora character or logomark, with a live preview. You can also choose Lively or Still for movement. Your device's Reduce Motion setting takes priority.",
+      "date": "2026-11-14",
+      "id": "phone-kora-appearance-and-movement",
+      "kind": "update",
+      "title": "Choose Kora's appearance and movement on your phone"
+    },
+    {
+      "body": "You can start Magic Install from My AIs in the Kora panel by turning on an AI and confirming setup. Open the wand to follow each AI’s setup steps, see when your input is needed, or stop the setup run. Chat syncing has its own progress bar and Stop control.",
+      "date": "2026-11-17",
+      "id": "2026-11-17-magic-install-my-ais",
+      "kind": "update",
+      "title": "Start and follow Magic Install from My AIs"
+    },
+    {
+      "body": "Add an optional note when sharing a memory to explain why you're sending it. Recipients see the sender, a short summary and the note in the share review, with the full summary one click away.",
+      "date": "2026-11-16",
+      "id": "shared-memory-context",
+      "kind": "update",
+      "title": "Shared memories arrive with more context"
+    },
+    {
+      "body": "Selecting Sign out on the India Kemory dashboard may return you to the dashboard signed in to the same account. Work on this issue is in progress.",
+      "date": "2026-12-08",
+      "id": "issue-india-dashboard-sign-out",
+      "kind": "known_issue",
+      "status": "open",
+      "title": "Sign out may return you to the India dashboard"
+    },
+    {
+      "body": "Acknowledged: In Claude, Kemory’s Recall memories and Store memory cards can intermittently show “Couldn’t display.” Retrying the card load may work.",
+      "date": "2026-12-01",
+      "id": "issue-claude-memory-card-display",
+      "kind": "known_issue",
+      "status": "open",
+      "title": "Kemory cards may not display in Claude"
+    }
+  ],
+  "feed_path": "sekondbrain/updates/updates.json",
+  "schema_version": 1,
+  "source_hash": "4d2f3e0b9e8702cc7b07a2f971963b5b037068a91dd81188bf5beba1bc8d9c1b"
+}

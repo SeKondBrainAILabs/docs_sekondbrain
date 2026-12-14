@@ -87,7 +87,7 @@
     <section id="status" style="padding-top:var(--sp-6)">
       <div class="note">
         <span class="lbl">Status of this list</span>
-        <p>Every party we use is named below. Two things are still being completed: the <strong>processing region</strong> for some entries, and the providers for <strong>speech</strong>. Those are marked, not omitted. Where a region is marked pending, treat the transfer disclosure for that entry as incomplete. Email delivery is now named; its region is still open, and is discussed in <a href="#transfers">International transfers</a>.</p>
+        <p>Every party we use is named below. One thing is still being completed: the <strong>processing region</strong> for some entries. It is marked, not omitted. Where a region is marked pending, treat the transfer disclosure for that entry as incomplete. Email delivery is now named; its region is still open, and is discussed in <a href="#transfers">International transfers</a>.</p>
       </div>
     </section>
 
@@ -106,7 +106,7 @@
           </tr>
           <tr>
             <td>Groq</td>
-            <td>Large language model inference &mdash; generating requested outputs and the background processing that organises your memory</td>
+            <td>Large language model inference &mdash; generating requested outputs and the background processing that organises your memory. Also speech-to-text: receives the audio of recordings and videos you upload, and of messages you dictate, and returns the transcript</td>
             <td><span class="gap">region pending</span></td>
           </tr>
           <tr>
@@ -118,6 +118,11 @@
             <td>Google Cloud (Vertex AI)</td>
             <td>Large language model inference &mdash; overflow capacity. Receives prompts and the content sent with them only when our primary inference provider cannot serve a request</td>
             <td>No fixed region. Requests use Google&rsquo;s global endpoint, which routes each one to a Google region with capacity, and may be processed outside Switzerland and the European Union</td>
+          </tr>
+          <tr>
+            <td>Google (Gemini API)</td>
+            <td>Image generation &mdash; receives the image prompt and any reference images when the Services generate images for screens and designs</td>
+            <td><span class="gap">region pending</span></td>
           </tr>
           <tr>
             <td>OpenRunner</td>
@@ -150,9 +155,19 @@
             <td>United Arab Emirates</td>
           </tr>
           <tr>
-            <td><span class="gap">Speech providers</span></td>
-            <td>Speech-to-text and text-to-speech for Kora Voice</td>
-            <td><span class="gap">pending</span></td>
+            <td>Deepgram</td>
+            <td>Speech-to-text for Kora Voice &mdash; receives the audio of what you say while voice mode is on, and returns the transcript</td>
+            <td><span class="gap">region pending</span></td>
+          </tr>
+          <tr>
+            <td>ElevenLabs</td>
+            <td>Text-to-speech for Kora Voice &mdash; receives the text of the replies Kora reads aloud to you</td>
+            <td><span class="gap">region pending</span></td>
+          </tr>
+          <tr>
+            <td>Twilio</td>
+            <td>Kora on WhatsApp &mdash; carries messages between you and Kora. Receives your phone number, your WhatsApp profile name, and the messages and media you exchange with Kora</td>
+            <td><span class="gap">region pending</span></td>
           </tr>
           <tr>
             <td>Twilio SendGrid</td>

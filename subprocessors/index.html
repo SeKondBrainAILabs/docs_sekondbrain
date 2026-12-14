@@ -77,7 +77,7 @@
   <p class="lede">The third parties we use to provide the Services, what each one is used for, and where your data is processed. This page is referenced by our <a href="../legal/privacy/">Privacy Policy</a> and forms part of the Data Processing Agreement in our <a href="../legal/business-terms/">Business Terms</a>.</p>
   <div class="addr">
     <span class="k">Last updated</span>
-    <code>7 November 2026</code>
+    <code>14 December 2026</code>
   </div>
 </div>
 
@@ -113,6 +113,11 @@
             <td>Concentrate AI</td>
             <td>Large language model inference &mdash; receives page images and extracted text of documents for image understanding during automated redaction, and prompts and content when it serves as overflow capacity for our primary inference provider</td>
             <td><span class="gap">region pending</span></td>
+          </tr>
+          <tr>
+            <td>Google Cloud (Vertex AI)</td>
+            <td>Large language model inference &mdash; overflow capacity. Receives prompts and the content sent with them only when our primary inference provider cannot serve a request</td>
+            <td>No fixed region. Requests use Google&rsquo;s global endpoint, which routes each one to a Google region with capacity, and may be processed outside Switzerland and the European Union</td>
           </tr>
           <tr>
             <td>OpenRunner</td>
@@ -170,6 +175,7 @@
     <section id="transfers">
       <h2>International transfers</h2>
       <p>Data at rest is stored in the deployment region selected at organisation creation: Google Cloud Switzerland (rest of world) or Google Cloud India (customers in India). Transfers to Switzerland are covered by UK adequacy regulations.</p>
+      <p>The deployment region governs where data is stored, not where every request is processed. The inference providers listed above process prompts in their own locations, which may be outside the deployment region.</p>
       <p>Billing and account administration data is processed by our group affiliate in the <strong>United Arab Emirates</strong>. The UAE is not covered by a UK adequacy decision, so that transfer is made under an intra-group data transfer agreement incorporating the UK International Data Transfer Agreement, supported by a transfer risk assessment.</p>
       <p>Transactional and service email is processed by Twilio SendGrid, which receives the recipient address and the content of the message. <span class="gap">Its processing region is being confirmed with the provider</span> &mdash; SendGrid operates in more than one region and the SMTP endpoint we use does not identify which applies to our account, so no region is stated here. Until it is confirmed, treat the transfer disclosure for this entry as incomplete.</p>
       <p>Transfers to India, to the UAE, and any other restricted transfer &mdash; including processing by inference providers in other jurisdictions &mdash; are made under the UK International Data Transfer Agreement or the UK Addendum to the EU Standard Contractual Clauses, with supplementary measures where appropriate. You may request details of the safeguards applicable to a specific transfer at <a href="mailto:privacy@sekondbrain.ai">privacy@sekondbrain.ai</a>.</p>
